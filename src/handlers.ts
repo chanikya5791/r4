@@ -28,7 +28,7 @@ export async function handleOrderCreated(event: OrderCreatedEvent, deps: Handler
     return 'duplicate';
   }
 
-  await deps.activity.add({ ...base, type: 'ORDER_RECEIVED', message: `Order received with ${order.items.length} line(s)`, data: { totalCents: order.totalCents } });
+  await deps.activity.add({ ...base, type: 'ORDER_RECEIVED', message: `Order received with ${order.items.length} line(s)`, data: { totalCents: order.totalCents, items: order.items.map(({ productId, sku, quantity }) => ({ productId, sku, quantity })) } });
   if (deps.processingDelayMs) await (deps.sleep ?? defaultSleep)(deps.processingDelayMs);
 
   const result = await deps.stock.reserve(order.items);

@@ -19,7 +19,8 @@ export async function buildDailySummary(pool: Pool, db: Db, date: string): Promi
   const { rows } = await pool.query<{ status: string; count: number; revenue: string | null }>(
     `SELECT status, count(*)::int AS count, sum(total_cents) AS revenue
        FROM orders
-      WHERE created_at >= $1::date AND created_at < ($1::date + interval '1 day')
+      WHERE created_at >= ($1::date::timestamp AT TIME ZONE 'UTC')
+        AND created_at < (($1::date + 1)::timestamp AT TIME ZONE 'UTC')
       GROUP BY status`,
     [date],
   );
